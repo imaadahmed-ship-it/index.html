@@ -1,0 +1,163 @@
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Calculator</title>
+  <style>
+    :root{
+      --bg:#f4f6f8;
+      --panel:#ffffff;
+      --accent:#3b82f6;
+      --dark:#111827;
+      --muted:#6b7280;
+      --btn:#e6eefc;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg,#eef2ff,var(--bg));
+    }
+    .calculator{
+      width:360px;
+      background:var(--panel);
+      padding:18px;
+      border-radius:12px;
+      box-shadow:0 8px 30px rgba(0,0,0,.08);
+    }
+    .display{
+      height:70px;
+      padding:12px 16px;
+      margin-bottom:12px;
+      border-radius:8px;
+      background:#f8fafc;
+      font-size:28px;
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      overflow:hidden;
+    }
+    .buttons{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+    }
+    button{
+      height:56px;
+      border:none;
+      border-radius:8px;
+      font-size:18px;
+      cursor:pointer;
+      background:var(--btn);
+    }
+    .operator{background:#f1f5f9}
+    .equals{background:var(--accent);color:#fff}
+    .function{background:#fff7ed}
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="display" id="display">0</div>
+
+    <div class="buttons">
+      <button class="function" data-action="clear">C</button>
+      <button class="function" data-action="back">⌫</button>
+      <button class="operator" data-value="(">(</button>
+      <button class="operator" data-value=")">)</button>
+
+      <button data-value="7">7</button>
+      <button data-value="8">8</button>
+      <button data-value="9">9</button>
+      <button class="operator" data-value="/">÷</button>
+
+      <button data-value="4">4</button>
+      <button data-value="5">5</button>
+      <button data-value="6">6</button>
+      <button class="operator" data-value="*">×</button>
+
+      <button data-value="1">1</button>
+      <button data-value="2">2</button>
+      <button data-value="3">3</button>
+      <button class="operator" data-value="-">−</button>
+
+      <button data-value="0">0</button>
+      <button data-value=".">.</button>
+      <button class="equals" data-action="equals">=</button>
+      <button class="operator" data-value="+">+</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+    const buttons = document.querySelectorAll("button");
+    let expression = "";
+
+    function updateDisplay(val){
+      display.textContent = val || "0";
+    }
+
+    function append(value){
+      const last = expression.slice(-1);
+
+      if (value === "." && /\.\d*$/.test(expression.split(/[\+\-\*\/]/).pop())) {
+        return;
+      }
+
+      if (/[+\-*/]/.test(value) && /[+\-*/]$/.test(last)) {
+        expression = expression.slice(0, -1);
+      }
+
+      expression += value;
+      updateDisplay(expression);
+    }
+
+    function clearAll(){
+      expression = "";
+      updateDisplay("0");
+    }
+
+    function backspace(){
+      expression = expression.slice(0, -1);
+      updateDisplay(expression);
+    }
+
+    function calculate(){
+      try{
+        if (!/^[0-9+\-*/().\s]+$/.test(expression)) throw Error();
+        const result = Function("return (" + expression + ")")();
+        if (!isFinite(result)) throw Error();
+        expression = String(result);
+        updateDisplay(expression);
+      }catch{
+        updateDisplay("Error");
+        expression = "";
+      }
+    }
+
+    buttons.forEach(btn=>{
+      btn.onclick = () => {
+        if (btn.dataset.action === "clear") clearAll();
+        else if (btn.dataset.action === "back") backspace();
+        else if (btn.dataset.action === "equals") calculate();
+        else append(btn.dataset.value);
+      };
+    });
+
+    window.addEventListener("keydown", e=>{
+      if (/[0-9]/.test(e.key)) append(e.key);
+      if (["+", "-", "*", "/", "(", ")"].includes(e.key)) append(e.key);
+      if (e.key === ".") append(".");
+      if (e.key === "Enter") calculate();
+      if (e.key === "Backspace") backspace();
+      if (e.key === "Escape") clearAll();
+    });
+  </script>
+</body>
+</html>
+```
